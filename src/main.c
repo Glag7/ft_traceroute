@@ -3,34 +3,28 @@
 #include <string.h>
 #include "const.h"
 #include "parse_args.h"
+#include "specs.h"
+
+#include "parsing_funcs.h"
 
 volatile sig_atomic_t	g_flag = 0;
 
-/*
 static ssize_t	get_specs(int argc, char **argv, opts_t *opts, specs_t *specs)
 {
 	ssize_t n = 0;
 	
-	specs->verbose = false;
-	specs->count = -1ULL;
-	specs->interval = 1;
-	specs->timeout = -1ULL;
-	
-	parse_set_accepted("?vqicwf", opts);
-	parse_set_parsing('c', &specs->count, wr_strtol, opts);
-	parse_set_parsing('i', &specs->interval, wr_strtol, opts);
-	parse_set_parsing('w', &specs->timeout, wr_strtol_max, opts);
+	parse_set_accepted("qmfzN", opts);
+	parse_set_parsing('q', "queries", &specs->nprobes, wr_strtol, opts);//
+	parse_set_parsing('m', "max-hops", &specs->max_hops, wr_strtol, opts);//
+	parse_set_parsing('f', "first", &specs->first_ttl, wr_strtol, opts);//
+	parse_set_parsing('z', "sendwait", &specs->probe_wait, wr_strtol, opts);//
+	parse_set_parsing('N', "sim-queries", &specs->sim_probes, wr_strtol, opts);//
+	parse_set_parsing(HELP_IDX, "help", NULL, NULL, opts);
+	opts[HELP_IDX].accepted = true;
 	n = parse_args(argc, argv, opts);
-	specs->verbose = opts['v'].pos;
-	specs->quiet = opts['q'].pos;
-	if (opts['f'].pos)
-	{
-		specs->interval = 0;
-		specs->quiet = true;
-	}
 	return n;
 }
-*/
+
 void	set_flag(int sig)
 {
 	(void)sig;
@@ -48,15 +42,17 @@ static int	set_sigaction()
 
 int	main(int argc, char **argv)
 {
-	opts_t	*opts = parse_init_opts();
-	ssize_t n = 0;//get_specs(argc, argv, opts, &specs);
-	int 	sock;
-	int		ret = 1;
+	opts_t		*opts = parse_init_opts();
+	specs_t	specs = {0};
+	ssize_t 	n = get_specs(argc, argv, opts, &specs);
+	int 		sock;
+	int			ret = 1;
 	
+	//
 	g_flag = 0;
 	if (n == -1)
 		return 1;
-	if (opts['?'].pos)
+	if (opts[HELP_IDX].pos)
 	{
 		printf("%s\n", HELP_MSG);
 		return 0;
@@ -66,5 +62,6 @@ int	main(int argc, char **argv)
 		dprintf(2, "%s: missing host operand\n", PROG_NAME);
 		return 1;
 	}
-	printf("%s\n", HELP_MSG);
+	//setsockopt(18, SOL_IP, IP_TTL, [6], 4)  = 0
+	printf("%s\n", "abc");
 }
