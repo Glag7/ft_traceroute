@@ -8,8 +8,8 @@ typedef struct specs_s
 	size_t	nprobes;
 	size_t	max_hops;
 	size_t	first_ttl;
-	size_t	probe_wait;
 	size_t	sim_probes;
+	double	probe_wait;
 }	specs_t;
 
 #define HELP_IDX 0
